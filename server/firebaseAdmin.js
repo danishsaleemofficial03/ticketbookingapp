@@ -16,8 +16,8 @@ export function getFirebaseAdmin() {
   if (services) return services
 
   const credential = process.env.FIREBASE_SERVICE_ACCOUNT
-  if (!credential && process.env.NETLIFY) {
-    throw new FirebaseConfigurationError('Set FIREBASE_SERVICE_ACCOUNT in the Netlify environment variables.')
+  if (!credential && (process.env.NETLIFY || process.env.VERCEL)) {
+    throw new FirebaseConfigurationError('Set FIREBASE_SERVICE_ACCOUNT in the hosting environment variables.')
   }
 
   const serviceAccount = JSON.parse(credential || readFileSync(new URL('./serviceAccountKey.json', import.meta.url), 'utf8'))
