@@ -10,5 +10,8 @@
     cd client && npm install && npm run dev
 Open http://localhost:5173
 
+## Deploy to Netlify
+Connect this repository to Netlify. The `netlify.toml` configuration builds the client and publishes the API as Netlify Functions. Add `FIREBASE_SERVICE_ACCOUNT` in the site's environment variables using the contents of `server/serviceAccountKey.json`; never commit this key. Add the deployed `*.netlify.app` hostname to Firebase Authentication's authorized domains.
+
 ## Make yourself admin
 Sign in once, copy your User UID from Authentication > Users, then in Firestore create or edit `users/{UID}` and set its `role` field to `admin`. Set `role` to `customer` to remove admin access. Publish `firestore.rules` so event and booking permissions use this role. Reload, open Admin > Events, and create your first event.
