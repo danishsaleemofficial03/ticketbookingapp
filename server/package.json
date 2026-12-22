@@ -1,0 +1,1 @@
+{"name":"passgate-server","private":true,"type":"module","scripts":{"start":"node index.js"},"dependencies":{"express":"^4.21.2","firebase-admin":"^13.0.0"}}
