@@ -1,5 +1,5 @@
 import express from 'express'
-import { handleApi } from './apiHandlers.js'
+import { FirebaseConfigurationError, handleApi } from './apiHandlers.js'
 
 const app = express()
 app.use(express.json())
@@ -9,7 +9,7 @@ const route = path => app.post(path, async (req, res) => {
     res.json(await handleApi(path, req.body, req.headers.authorization))
   } catch (error) {
     if (!(error instanceof Error)) throw error
-    res.status(400).json({ error: error.message })
+    res.status(error instanceof FirebaseConfigurationError ? 500 : 400).json({ error: error.message })
   }
 })
 

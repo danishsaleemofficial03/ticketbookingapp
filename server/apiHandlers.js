@@ -1,6 +1,6 @@
-import { auth, db } from './firebaseAdmin.js'
+import { FirebaseConfigurationError, getFirebaseAdmin } from './firebaseAdmin.js'
 
-async function book({ eventId, tier, qty }, user) {
+async function book(db, { eventId, tier, qty }, user) {
   return db.runTransaction(async tx => {
     const ref = db.doc('events/' + eventId), event = (await tx.get(ref)).data()
     const selectedTier = event?.tiers[tier]
@@ -24,7 +24,7 @@ async function book({ eventId, tier, qty }, user) {
   })
 }
 
-async function checkin({ code }, user) {
+async function checkin(db, { code }, user) {
   if ((await db.doc('users/' + user.uid).get()).data()?.role !== 'admin') throw new Error('Admins only')
   if (!/^[A-Za-z0-9]+$/.test(code)) throw new Error('Invalid code')
   return db.runTransaction(async tx => {
@@ -37,9 +37,12 @@ async function checkin({ code }, user) {
 }
 
 export async function handleApi(path, body, authorization = '') {
+  const { auth, db } = getFirebaseAdmin()
   const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : ''
   const user = await auth.verifyIdToken(token)
-  if (path === '/api/book') return book(body, user)
-  if (path === '/api/checkin') return checkin(body, user)
+  if (path === '/api/book') return book(db, body, user)
+  if (path === '/api/checkin') return checkin(db, body, user)
   throw new Error('Not found')
 }
+
+export { FirebaseConfigurationError }

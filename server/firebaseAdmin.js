@@ -3,11 +3,25 @@ import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 
-const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT)
-  : JSON.parse(readFileSync(new URL('./serviceAccountKey.json', import.meta.url), 'utf8'))
+export class FirebaseConfigurationError extends Error {
+  constructor(message) {
+    super(message)
+    this.name = 'FirebaseConfigurationError'
+  }
+}
 
-const app = getApps()[0] || initializeApp({ credential: cert(serviceAccount) })
+let services
 
-export const auth = getAuth(app)
-export const db = getFirestore(app)
+export function getFirebaseAdmin() {
+  if (services) return services
+
+  const credential = process.env.FIREBASE_SERVICE_ACCOUNT
+  if (!credential && process.env.NETLIFY) {
+    throw new FirebaseConfigurationError('Set FIREBASE_SERVICE_ACCOUNT in the Netlify environment variables.')
+  }
+
+  const serviceAccount = JSON.parse(credential || readFileSync(new URL('./serviceAccountKey.json', import.meta.url), 'utf8'))
+  const app = getApps()[0] || initializeApp({ credential: cert(serviceAccount) })
+  services = { auth: getAuth(app), db: getFirestore(app) }
+  return services
+}

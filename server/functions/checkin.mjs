@@ -1,4 +1,4 @@
-import { handleApi } from '../apiHandlers.js'
+import { FirebaseConfigurationError, handleApi } from '../apiHandlers.js'
 
 export default async request => {
   try {
@@ -6,7 +6,7 @@ export default async request => {
     return Response.json(result)
   } catch (error) {
     if (!(error instanceof Error)) throw error
-    return Response.json({ error: error.message }, { status: 400 })
+    return Response.json({ error: error.message }, { status: error instanceof FirebaseConfigurationError ? 500 : 400 })
   }
 }
 
